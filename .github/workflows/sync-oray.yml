@@ -25,6 +25,11 @@ jobs:
             branch: main
             resource_id: "1798514790691116946"
             zip: blog-main.zip
+          - key: support
+            repo: httcup/support
+            branch: main
+            resource_id: "1798526211756314974"
+            zip: support-main.zip
     steps:
       - name: Check latest upstream commit
         id: rev

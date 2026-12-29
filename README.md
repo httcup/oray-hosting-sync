@@ -6,6 +6,7 @@
 | --- | --- | --- | --- | --- | --- |
 | 书签收藏 | `httcup/httcup.github.io` | `gh-pages` | `httcup.github.io-gh-pages.zip` | `1798514301511007127` | https://gicp.fun/s/o6gb96 · https://hhhhhh.gicp.fun |
 | 小胡小胡博客 | `httcup/blog` | `main` | `blog-main.zip` | `1798514790691116946` | https://gicp.fun/s/pvjp58 · https://xhxhxh.gicp.fun |
+| 投稿/留言页 | `httcup/support` | `main` | `support-main.zip` | `1798526211756314974` | https://gicp.fun/s/s7d1x4 · https://ffffff.gicp.fun |
 
 ## 工作原理
 
