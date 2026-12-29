@@ -1,0 +1,70 @@
+name: Sync to Oray hosting
+
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        site:
+          - key: gh-pages
+            repo: httcup/httcup.github.io
+            branch: gh-pages
+            resource_id: "1798514301511007127"
+            zip: httcup.github.io-gh-pages.zip
+          - key: blog
+            repo: httcup/blog
+            branch: main
+            resource_id: "1798514790691116946"
+            zip: blog-main.zip
+    steps:
+      - name: Check latest upstream commit
+        id: rev
+        run: |
+          set -euo pipefail
+          sha=$(git ls-remote "https://github.com/${{ matrix.site.repo }}.git" "refs/heads/${{ matrix.site.branch }}" | cut -c1-40)
+          test -n "$sha"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+
+      - name: Restore state for this commit
+        id: cache
+        uses: actions/cache/restore@v4
+        with:
+          path: state
+          key: oray-${{ matrix.site.key }}-${{ steps.rev.outputs.sha }}
+
+      - name: Setup Node
+        if: steps.cache.outputs.cache-hit != 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Download repo zip and update Oray resource
+        if: steps.cache.outputs.cache-hit != 'true'
+        env:
+          HSK_API_KEY: ${{ secrets.HSK_API_KEY }}
+        run: |
+          set -euo pipefail
+          curl -fsSL -o "${{ matrix.site.zip }}" \
+            "https://github.com/${{ matrix.site.repo }}/archive/refs/heads/${{ matrix.site.branch }}.zip"
+          npm install -g @aweray/hsk-cli
+          hsk-cli api-key set --scene all --key "$HSK_API_KEY" --json
+          hsk-cli file-hosting update "./${{ matrix.site.zip }}" \
+            --resource-id "${{ matrix.site.resource_id }}" --yes --json
+          mkdir -p state
+          echo "${{ steps.rev.outputs.sha }}" > state/sha
+
+      - name: Save state for this commit
+        if: steps.cache.outputs.cache-hit != 'true' && success()
+        uses: actions/cache/save@v4
+        with:
+          path: state
+          key: oray-${{ matrix.site.key }}-${{ steps.rev.outputs.sha }}
